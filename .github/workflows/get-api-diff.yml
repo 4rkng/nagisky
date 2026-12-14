@@ -28,36 +28,36 @@ jobs:
             use-merge-parent: false
 
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 2
-          submodules: true
-      - name: Switch to the merge commit's first parent
-        if: matrix.use-merge-parent
-        run: git checkout --detach HEAD^1
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
-      - name: Use Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version-file: ".node-version"
-          cache: "pnpm"
-      - run: pnpm i --frozen-lockfile
-      - name: Check pnpm-lock.yaml
-        run: git diff --exit-code pnpm-lock.yaml
-      - name: Copy Configure
-        run: cp .config/example.yml .config/default.yml
-      - name: Build
-        run: pnpm build
-      - name: Generate API JSON
-        run: pnpm --filter backend generate-api-json
-      - name: Copy API.json
-        run: cp packages/backend/built/api.json ${{ matrix.api-json-name }}
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: api-artifact-${{ matrix.api-json-name }}
-          path: ${{ matrix.api-json-name }}
+    - uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 2
+        submodules: true
+    - name: Switch to the merge commit's first parent
+      if: matrix.use-merge-parent
+      run: git checkout --detach HEAD^1
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v6.1.1
+    - name: Use Node.js
+      uses: actions/setup-node@v7.1.0
+      with:
+        node-version-file: '.node-version'
+        cache: 'pnpm'
+    - run: pnpm i --frozen-lockfile
+    - name: Check pnpm-lock.yaml
+      run: git diff --exit-code pnpm-lock.yaml
+    - name: Copy Configure
+      run: cp .config/example.yml .config/default.yml
+    - name: Build
+      run: pnpm build-pre && pnpm --filter backend... build
+    - name: Generate API JSON
+      run: pnpm --filter backend generate-api-json --no-build
+    - name: Copy API.json
+      run: cp packages/backend/built/api.json ${{ matrix.api-json-name }}
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: api-artifact-${{ matrix.api-json-name }}
+        path: ${{ matrix.api-json-name }}
 
   save-pr-number:
     runs-on: ubuntu-latest
